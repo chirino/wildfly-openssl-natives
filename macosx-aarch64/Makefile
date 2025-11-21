@@ -1,6 +1,7 @@
 CC = cc
 SRC = alpn.c clientcert.c options.c session.c ssl.c threads.c util.c
 OBJ = $(patsubst %.c, target/%.o, $(SRC))
+OPENSSL_LIB_PATH ?= $(shell brew --prefix openssl@3 2>/dev/null || echo /opt/homebrew/opt/openssl@3)/lib
 
 default: target/classes/macosx-aarch64/libwfssl.dylib
 
@@ -15,3 +16,4 @@ target/%.o : ../libwfssl/src/%.c target/classes/macosx-aarch64
 
 target/classes/macosx-aarch64/libwfssl.dylib: $(OBJ)
 	$(CC) $(CFLAGS) -mmacosx-version-min=11.0 -target arm64-apple-macos11.0 -dynamiclib $(OBJ) -o $@ $(LDFLAGS)
+	install_name_tool -add_rpath $(OPENSSL_LIB_PATH) target/classes/macosx-aarch64/libwfssl.dylib
